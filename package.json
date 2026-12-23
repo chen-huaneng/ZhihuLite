@@ -1,0 +1,11 @@
+{
+  "name": "zhihu-lite",
+  "private": true,
+  "description": "知简 · 知乎精简助手",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "check": "node scripts/check.cjs",
+    "test": "node tests/run.cjs"
+  },
+  "devDependencies": { "playwright-core": "1.66.1" }
+}

@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "知简 · 知乎精简助手",
+  "version": "1.3.0",
+  "description": "为知乎标注内容类型、精简导航和侧栏，支持折叠回答、查找最近推荐和本地浏览记录。",
+  "permissions": ["storage"],
+  "icons": {"16":"icons/16.png","32":"icons/32.png","48":"icons/48.png","128":"icons/128.png"},
+  "action": {
+    "default_title": "知简 · 阅读设置与记录",
+    "default_popup": "panel.html",
+    "default_icon": {"16":"icons/16.png","32":"icons/32.png","48":"icons/48.png"}
+  },
+  "options_page": "panel.html",
+  "background": {"service_worker": "worker.js"},
+  "content_scripts": [{
+    "matches": ["https://www.zhihu.com/*","https://zhuanlan.zhihu.com/*","https://zhihu.com/*"],
+    "js": ["common.js","content.js"],
+    "css": ["content.css"],
+    "run_at": "document_start"
+  }]
+}

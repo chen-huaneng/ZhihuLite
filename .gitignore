@@ -1,0 +1,15 @@
+node_modules/
+test-results/
+dist/
+*.zip
+*.crx
+*.pem
+*.key
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+__pycache__/

@@ -1,0 +1,69 @@
+/* Only delay regions that may be hidden, never block the page itself. */
+html[data-zj-loading] :is(.AppHeader,.Topstory-mainColumn + div,.GlobalSideBar,.Question-sideColumn,.Search-sideColumn,.WriteArea,.SearchResult-Card,.TopstoryItem){visibility:hidden!important}
+html[data-zj-side] :is(.Topstory-container > .Topstory-mainColumn + div,.Search-container > .SearchMain + div,.GlobalSideBar,.Question-sideColumn,.Search-sideColumn,.Topstory-sideBar,.Post-Sidebar),
+html[data-zj-write] .Topstory-mainColumn > .WriteArea,
+html [data-zj-excluded], html [data-zj-hide], html [data-zj-ad], html [data-zj-block],
+html[data-zj-quiet] :is(.SearchBar,.SearchBar-toolWrapper,.AppHeader,.SearchBar-composer,.Search-container) :is(.SearchBar-hotSearch,.SearchBar-placeholder,.SearchBar-hotSearchItem,.SearchBar-defaultWord,.SearchBar-preset,.SearchBar-searchHistory,.SearchBar-hotList,.SearchBar-trending,.SearchBar-hotSearchText),
+html[data-zj-quiet] .SearchBar-input:has(input:placeholder-shown) [class*="placeholder"],
+html[data-zj-quiet] .AutoComplete-group > [id^="AutoComplete"][id*="-topSearch-"],
+html[data-zj-quiet] .AutoComplete-group:has(> [id*="-topSearch-"]) > .SearchBar-label:not(.SearchBar-label--history),
+html[data-zj-quiet] :is(.SearchBar,.AppHeader) input:placeholder-shown ~ :is(.SearchBar-hotSearch,.SearchBar-placeholder),
+html[data-zj-ads] :is(.Pc-card,.Pc-feedAd,.Topstory-ad,.Banner-ad,.QuestionAdvert,.AdvertCard,.AdCard,.KfeCollection-AnswerTopCard-Advert,.GlobalSideBar-ad,.Search-ad,.ZVideo-ad,.StickyAdvert,.Advert,.Adblock,.Pc-word) {
+  display:none!important;
+}
+html[data-zj-quiet] :is(.SearchBar input,.AppHeader input,.SearchBar-input,.Search-container input,input[type="search"],input[role="combobox"])::placeholder{
+  color:transparent!important;opacity:0!important;
+}
+html .zj-tools {
+  display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:0 0 9px;
+  font:13px/1.5 -apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif;
+  position:relative; z-index:2; width:100%; box-sizing:border-box;
+}
+html .zj-tools[data-inset] {padding:12px 20px 0}
+html .zj-tools[data-inline] {display:inline-flex;vertical-align:middle;width:auto;margin:0 0 2px 9px;gap:5px;font-weight:400}
+html :is(h2,.ContentItem-title) > .zj-tag {margin:0 8px 2px 0;vertical-align:middle;white-space:nowrap}
+/* The logged-in feed wraps the original title link in a full-width block. */
+html .SearchResult-Card .ContentItem-title:has(> .zj-tag,> .zj-tools[data-inline]) > span:not(.zj-tools) div:has(a),
+html .ContentItem-title:has(> .zj-tag,> .zj-tools[data-inline]) > div:has(a),
+html .ContentItem-title:has(> .zj-tag,> .zj-tools[data-inline]) > div a:not(.zj-direct) {
+  display:inline!important;width:auto!important;
+}
+html .zj-tools[data-inline] :is(a,button){font-size:12px!important;font-weight:400!important;line-height:19px!important;white-space:nowrap}
+html .zj-tools[data-inline] .zj-direct {color:#2169dd!important}
+html #zj-library {display:flex;justify-content:flex-end;gap:14px;margin:0 0 8px;padding:0 5px}
+html #zj-library button {font:13px/22px "Microsoft YaHei",sans-serif;color:#73849e;background:transparent;border:none;cursor:pointer}
+html #zj-library button:hover {color:#1772f6}
+html #zj-choice {position:fixed;inset:auto;margin:0;background:#fff;border:1px solid #dfe6ed;border-radius:11px;padding:5px;box-shadow:0 7px 28px #182a4b2b}
+html #zj-choice button {display:block;width:100%;color:#253856;cursor:pointer;text-align:left;font:14px/22px "Microsoft YaHei",sans-serif;background:transparent;border:0;border-radius:7px;padding:8px 12px}
+html #zj-choice button:disabled {color:#929fb2;cursor:default}
+html #zj-choice button:is(:hover,:focus-visible):enabled {color:#185ee2;background:#eaf3ff}
+html .Topstory-container:has(> .Topstory-mainColumn + [data-zj-hide]){justify-content:center!important}
+html .Topstory-container:has(> .Topstory-mainColumn + [data-zj-hide]) > .Topstory-mainColumn{margin-inline:auto!important}
+html[data-zj-side] .Search-container > .SearchMain,
+html[data-zj-side] .Question-mainColumn:has(~ .Question-sideColumn){margin-inline:auto!important}
+html .HotItem:has(> .zj-tools) {flex-wrap:wrap}
+html .HotItem > .zj-tools {flex-basis:100%;padding-top:0}
+html .zj-tools:empty {display:none}
+html .zj-tag {display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;line-height:22px;padding:0 8px;border-radius:6px;color:var(--ink);background:var(--tint)}
+html .zj-tag::before {content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+html .zj-tag[data-kind=question] {--ink:#175ad6;--tint:#eaf2ff}
+html .zj-tag[data-kind=answer] {--ink:#007964;--tint:#dcf7f0}
+html .zj-tag[data-kind=article] {--ink:#7343cc;--tint:#f1ebff}
+html .zj-tag[data-kind=video],html .zj-tag[data-kind=live] {--ink:#c13558;--tint:#ffedf1}
+html .zj-tag[data-kind=pin] {--ink:#a75a00;--tint:#fff2d7}
+html .zj-tag:is([data-kind=other],[data-kind=column]) {--ink:#52647a;--tint:#e9eff6}
+html .zj-tools :is(a,button) {
+  font:inherit;font-size:12px;line-height:19px;box-sizing:border-box;
+  border:1px solid #ced7e3!important;padding:1px 8px!important;background:#f9fbfd;color:#576a80;cursor:pointer;
+  text-decoration:none;border-radius:6px;display:inline-flex;align-items:center;gap:4px;
+}
+html .zj-tools a.zj-direct {color:#2264ce!important;border-color:#b6d0fa!important;background:#f2f7ff}
+html .zj-tools :is(button,a):hover {background:#e6efff;color:#174eac!important;border-color:#78a9f6!important}
+html .zj-tools :is(button,a):focus-visible {outline:2px solid #438aff;outline-offset:2px}
+html[data-theme=dark] .zj-tools :is(a,button){background:#202936;color:#c3d1e4!important;border-color:#536477!important}
+html[data-theme=dark] .zj-tools a.zj-direct{color:#9abfff!important;border-color:#446795!important}
+html .zj-tools button:last-child {margin-left:auto}
+html[data-zj-question] .AnswerItem .RichContent[data-zj-waiting] .RichContent-inner{max-height:400px;overflow:hidden}
+html #zj-notice {position:fixed;bottom:35px;left:50%;transform:translateX(-50%);z-index:2147483647;
+  border-radius:12px;padding:12px 18px;background:#162744;color:white;font:14px/22px "Microsoft YaHei",sans-serif;box-shadow:0 6px 26px #10204536}
+html #zj-notice button {color:#97c5ff;border:none;background:none;margin-left:16px;font:inherit;cursor:pointer}

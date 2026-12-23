@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>知简 · 知乎精简助手</title>
+<link rel="icon" href="icons/32.png"><link rel="stylesheet" href="panel.css">
+<script defer src="common.js"></script><script defer src="panel.js"></script>
+</head>
+<body>
+<div id="app">
+<header>
+  <img src="icons/128.png" width="36" height="36" alt="">
+  <h1>知简</h1>
+  <label id="master"><span id="status">已启用</span><input type="checkbox" role="switch" aria-label="启用知简" data-key="enabled"></label>
+</header>
+<nav aria-label="功能分区">
+  <button data-view="read" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>阅读</button>
+  <button data-view="layout"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18m-6 0v10"/></svg>布局</button>
+  <button data-view="library"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.5-6L3 9m0-6v6h6m3-2v5l4 2"/></svg>记录</button>
+</nav>
+<main>
+<section id="read">
+  <div class="card">
+    <label class="line">在列表中标注内容类型<input type="checkbox" role="switch" data-key="tags"></label>
+    <div id="samples"><span>问题</span><span>回答</span><span>文章</span><span>视频</span><span>想法</span></div>
+    <label class="line">列表显示直达和不感兴趣按钮<input type="checkbox" role="switch" data-key="actions"></label>
+    <label class="line">隐藏广告<input type="checkbox" role="switch" data-key="ads"></label>
+  </div>
+  <h2>回答与评论</h2>
+  <div class="card">
+    <label class="line">问题页默认收起长回答<input type="checkbox" role="switch" data-key="fold"></label>
+    <label class="line">点击两侧空白收起回答和评论<input type="checkbox" role="switch" data-key="margins"></label>
+  </div>
+  <h2>搜索</h2>
+  <div class="card">
+    <label class="line">隐藏推荐词并阻止空白搜索<input type="checkbox" role="switch" data-key="quiet"></label>
+    <div id="exclude">排除<label><input type="checkbox" data-key="noPaid">盐选内容</label><label><input type="checkbox" data-key="noBook">电子书</label><label><input type="checkbox" data-key="noRing">圈子</label></div>
+  </div>
+</section>
+<section id="layout" hidden>
+  <h2>顶部菜单与首页 <small>勾选要显示的模块</small></h2>
+  <div class="card grid" id="nav"></div>
+  <h2>右侧栏 <label class="mini">隐藏全部<input type="checkbox" role="switch" data-key="hideSide"></label></h2>
+  <div class="card grid" id="side"></div>
+  <p>设置会自动保存，当前页面没有的模块不会显示。</p>
+</section>
+<section id="library" hidden>
+  <div id="bins"></div>
+  <div class="card" id="store">
+    <label class="line" id="cacheOn">缓存首页推荐<input type="checkbox" role="switch" data-key="cache"></label>
+    <label class="line" id="histOn">记录浏览历史<input type="checkbox" role="switch" data-key="history"></label>
+    <div id="size" class="line"><label for="limit">最多保留</label><input id="limit" type="number" min="1" max="1000" required>条<button id="save">保存</button></div>
+  </div>
+  <p id="desc"></p>
+  <div class="bar"><input type="search" id="filter" aria-label="筛选记录" placeholder="搜索标题或类型"><button id="clear">清空</button></div>
+  <div id="results"></div>
+</section>
+</main>
+<footer><span id="feedback" role="status">仅保存在本机</span><button id="expand">在新标签页打开 ↗</button></footer>
+</div>
+<dialog><h2 id="confirmText"></h2><p>清空后无法恢复。</p><form method="dialog"><button value="cancel" autofocus>取消</button><button value="yes">确认清空</button></form></dialog>
+</body></html>
