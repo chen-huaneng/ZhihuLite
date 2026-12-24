@@ -9,6 +9,7 @@
 | `extension/content.js`、`content.css` | 页面识别、列表操作、折叠、搜索和布局 |
 | `extension/worker.js` | 串行处理本地记录及设置更新 |
 | `extension/panel.*` | 工具栏弹窗与完整设置页 |
+| `docs/index.html`、`docs/showcase.*`、`docs/images/` | 离线功能演示，直接用浏览器打开 HTML 即可预览 |
 | `tests/` | 独立浏览器配置、模拟页面及回归测试 |
 
 ## 本地检查
@@ -34,7 +35,7 @@ npm test
 
 ## 打包与发布
 
-版本号以 `extension/manifest.json` 为准。更新版本时同步维护更新日志。使用 Python 3.9 或更高版本运行以下命令，无需额外 Python 包。
+版本号以 `extension/manifest.json` 为准。更新版本时同步维护更新日志、使用手册和演示页。静态检查会核对演示页的版本号和本地资源。使用 Python 3.9 或更高版本运行以下命令，无需额外 Python 包。
 
 ```sh
 npm run check
@@ -44,3 +45,7 @@ python scripts/package.py
 脚本生成 `dist/ZhihuLite-版本号.zip` 并逐项校验。安装包根目录包含 `manifest.json`，只含扩展运行文件。发布时可把它作为 GitHub Release 附件上传。
 
 GitHub Actions 在推送、拉取请求或手动触发时执行静态检查和打包，保留构建产物。完整浏览器测试在本地运行。
+
+## 发布演示页
+
+[在线演示](https://chen-huaneng.github.io/ZhihuLite/) 由 GitHub Pages 从 `main` 分支的 `/docs` 目录发布。推送该目录的改动后，GitHub 会自动部署。演示页使用相对路径，`docs/.nojekyll` 让 Pages 直接发布静态文件。发布页面不会更新本地加载的扩展。

@@ -16,7 +16,12 @@ for (const file of new Set(files)) assert.ok(fs.statSync(path.join('extension', 
 for (const [, file] of fs.readFileSync('extension/panel.html', 'utf8').matchAll(/(?:src|href)="([^"]+)"/g)) {
   assert.ok(fs.existsSync(path.join('extension', file)), file);
 }
-for (const dir of ['extension', 'tests', 'scripts']) {
+const showcase = fs.readFileSync('docs/index.html', 'utf8');
+assert.equal(showcase.match(/\bv(\d+\.\d+\.\d+)\b/)?.[1], manifest.version, 'docs/index.html version');
+for (const [, file] of showcase.matchAll(/(?:src|href)="(?!https:\/\/|#)([^"]+)"/g)) {
+  assert.ok(fs.statSync(path.join('docs', file)).isFile(), file);
+}
+for (const dir of ['extension', 'docs', 'tests', 'scripts']) {
   for (const file of fs.readdirSync(dir).filter(f => /\.c?js$/.test(f))) {
     execFileSync(process.execPath, ['--check', path.join(dir, file)], {stdio:'inherit'});
   }
