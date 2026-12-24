@@ -4,11 +4,14 @@ html[data-zj-side] :is(.Topstory-container > .Topstory-mainColumn + div,.Search-
 html[data-zj-write] .Topstory-mainColumn > .WriteArea,
 html [data-zj-excluded], html [data-zj-hide], html [data-zj-ad], html [data-zj-block],
 html[data-zj-quiet] :is(.SearchBar,.SearchBar-toolWrapper,.AppHeader,.SearchBar-composer,.Search-container) :is(.SearchBar-hotSearch,.SearchBar-placeholder,.SearchBar-hotSearchItem,.SearchBar-defaultWord,.SearchBar-preset,.SearchBar-searchHistory,.SearchBar-hotList,.SearchBar-trending,.SearchBar-hotSearchText),
-html[data-zj-quiet] .SearchBar-input:has(input:placeholder-shown) [class*="placeholder"],
 html[data-zj-quiet] .AutoComplete-group > [id^="AutoComplete"][id*="-topSearch-"],
-html[data-zj-quiet] .AutoComplete-group:has(> [id*="-topSearch-"]) > .SearchBar-label:not(.SearchBar-label--history),
 html[data-zj-quiet] :is(.SearchBar,.AppHeader) input:placeholder-shown ~ :is(.SearchBar-hotSearch,.SearchBar-placeholder),
 html[data-zj-ads] :is(.Pc-card,.Pc-feedAd,.Topstory-ad,.Banner-ad,.QuestionAdvert,.AdvertCard,.AdCard,.KfeCollection-AnswerTopCard-Advert,.GlobalSideBar-ad,.Search-ad,.ZVideo-ad,.StickyAdvert,.Advert,.Adblock,.Pc-word) {
+  display:none!important;
+}
+/* Keep sidebar hiding independent of :has() support. */
+html[data-zj-quiet] .SearchBar-input:has(input:placeholder-shown) [class*="placeholder"],
+html[data-zj-quiet] .AutoComplete-group:has(> [id*="-topSearch-"]) > .SearchBar-label:not(.SearchBar-label--history) {
   display:none!important;
 }
 html[data-zj-quiet] :is(.SearchBar input,.AppHeader input,.SearchBar-input,.Search-container input,input[type="search"],input[role="combobox"])::placeholder{
@@ -41,6 +44,42 @@ html .Topstory-container:has(> .Topstory-mainColumn + [data-zj-hide]){justify-co
 html .Topstory-container:has(> .Topstory-mainColumn + [data-zj-hide]) > .Topstory-mainColumn{margin-inline:auto!important}
 html[data-zj-side] .Search-container > .SearchMain,
 html[data-zj-side] .Question-mainColumn:has(~ .Question-sideColumn){margin-inline:auto!important}
+/* Resize the answer row only. The question header and its actions have
+   separate native layouts and must not inherit the reading column width. */
+html[data-zj-width] :is(.Topstory-container,.Question-main,.Search-container,main:has(> :is(.Topstory-mainColumn,.Question-mainColumn,.SearchMain)):not(:has(.QuestionHeader))) {
+  display:flex!important;
+  width:max-content!important;
+  max-width:min(100%,100vw - 32px)!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+  margin-inline:auto!important;
+}
+/* Logged-in QuestionPage uses generated classes for the padded row and
+   its flex item. Identify both by the answer column, leaving the header alone. */
+html[data-zj-width] .QuestionPage > div:has(> div > .Question-mainColumn, > .Question-mainColumn) {
+  width:max-content!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+  margin-inline:auto!important;
+}
+html[data-zj-width] .QuestionPage > div > .Question-sideColumn {
+  flex-shrink:0!important;
+}
+html[data-zj-width] :is(.Topstory-mainColumn,.Question-mainColumn,.SearchMain,.Post-Main,.Post-Header,.Post-RichText,
+    .QuestionPage > div > div:has(> .Question-mainColumn)) {
+  width:var(--zj-width)!important;
+  max-width:min(100%,100vw - 32px)!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+  flex:0 1 auto!important;
+}
+html[data-zj-width] :is(.Post-Main,.Post-Header,.Post-RichText),
+html[data-zj-width][data-zj-side] :is(.Topstory-mainColumn,.Question-mainColumn,.SearchMain) {
+  margin-inline:auto!important;
+}
+html[data-zj-width] :is(.Topstory-container,.Question-main,.Search-container,main) > :is(.Topstory-mainColumn,.Question-mainColumn,.SearchMain) + :is(div,aside) {
+  flex-shrink:0!important;
+}
 html .HotItem:has(> .zj-tools) {flex-wrap:wrap}
 html .HotItem > .zj-tools {flex-basis:100%;padding-top:0}
 html .zj-tools:empty {display:none}

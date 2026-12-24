@@ -12,7 +12,9 @@ globalThis.ZJ = (() => {
   const defaults = {enabled:true, tags:true, actions:true, ads:true, quiet:true,
     margins:true, fold:true, cache:true, limit:100, history:true,
     noPaid:true, noBook:true, noRing:true,
-    hiddenNav:[], hiddenSide:['creator','footer'], hideSide:false};
+    hiddenNav:[], hiddenSide:['creator','footer'], hideSide:false, contentWidth:0};
+  const widthRange={min:600,max:1600,step:10};
+  const validWidth=value=>Number.isInteger(value)&&value>=widthRange.min&&value<=widthRange.max&&value%widthRange.step===0;
   const kinds = {question:'问题',answer:'回答',article:'文章',video:'视频',pin:'想法',column:'专栏',live:'直播',other:'其他'};
   const bins = {cache:'推荐缓存', history:'浏览历史', blocked:'不感兴趣'};
   function parse(raw) {
@@ -38,5 +40,5 @@ globalThis.ZJ = (() => {
     const result=await chrome.runtime.sendMessage(msg);
     if(!result?.ok) throw Error(result?.error||'操作失败');
   };
-  return {nav,side,defaults,kinds,bins,parse,clean,send};
+  return {nav,side,defaults,widthRange,validWidth,kinds,bins,parse,clean,send};
 })();

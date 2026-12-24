@@ -8,7 +8,7 @@ if (browsers.some(b => !['edge', 'chrome'].includes(b))) {
 fs.mkdirSync('test-results', {recursive:true});
 (async () => {
   for (const browser of browsers) {
-    for (const suite of ['question', 'audit', 'regression']) {
+    for (const suite of ['question', 'audit', 'width', 'regression']) {
       console.log(browser, suite);
       await require('./' + suite + '.cjs')(browser);
     }

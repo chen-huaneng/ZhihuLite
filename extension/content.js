@@ -376,8 +376,15 @@ const adLabels='span,button,[class*="AdLabel"],[aria-label="广告"]';
 const scanSelector=cards+',.Card,'+ads;
 const dirty=new Set();
 let needLayout=false,needFull=false;
+function applyWidth(){
+  const width=prefs.enabled&&ZJ.validWidth(prefs.contentWidth)?prefs.contentWidth:0;
+  root.toggleAttribute('data-zj-width',!!width);
+  if(width)root.style.setProperty('--zj-width',width+'px');
+  else root.style.removeProperty('--zj-width');
+}
 function flagRegions(){
   const active=prefs.enabled;
+  applyWidth();
   for(const [name,on] of Object.entries({quiet:prefs.quiet,ads:prefs.ads,side:prefs.hideSide,write:prefs.hiddenNav.includes('write'),question:prefs.fold&&questionList()})){
     root.toggleAttribute('data-zj-'+name,active&&on);
   }
@@ -563,6 +570,11 @@ chrome.storage.onChanged.addListener((changes,area)=>{
   if(area!=='local')return;
   if(changes.prefs){
     const old=prefs;prefs={...defaults,...changes.prefs.newValue};
+    // Dragging the width slider must not rescan the entire feed.
+    if(!changes.blocked&&JSON.stringify({...old,contentWidth:prefs.contentWidth})===JSON.stringify(prefs)){
+      applyWidth();
+      return;
+    }
     if(prefs.fold!==old.fold||prefs.enabled!==old.enabled)for(const n of all(cards)){
       const st=state.get(n);
       if(st&&!questionDetail())st.open=false;

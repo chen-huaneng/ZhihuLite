@@ -38,11 +38,16 @@
   </div>
 </section>
 <section id="layout" hidden>
-  <h2>顶部菜单与首页 <small>勾选要显示的模块</small></h2>
+  <div class="card line" id="widthControl">
+    <label for="contentWidth">正文宽度</label>
+    <input id="contentWidth" type="range" title="窗口较窄时，正文会自动缩窄">
+    <output for="contentWidth" id="widthValue"></output>
+    <button id="resetWidth" aria-label="恢复知乎默认宽度">重置</button>
+  </div>
+  <h2>顶部菜单与首页 <small>勾选要显示的模块，自动保存</small></h2>
   <div class="card grid" id="nav"></div>
   <h2>右侧栏 <label class="mini">隐藏全部<input type="checkbox" role="switch" data-key="hideSide"></label></h2>
   <div class="card grid" id="side"></div>
-  <p>设置会自动保存，当前页面没有的模块不会显示。</p>
 </section>
 <section id="library" hidden>
   <div id="bins"></div>
