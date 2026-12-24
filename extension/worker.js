@@ -24,6 +24,8 @@ async function handle(msg,sender) {
     if(!Object.hasOwn(defaults,key)) throw Error('未知设置');
     if(key==='limit'){
       if(!Number.isInteger(value)||value<1||value>1000) throw Error('请输入 1 到 1000 之间的整数');
+    } else if(key==='contentWidth'){
+      if(value!==0&&!ZJ.validWidth(value)) throw Error('正文宽度无效');
     } else if(Array.isArray(defaults[key])){
       if(!Array.isArray(value)) throw Error('设置无效');
     } else if(typeof value!=='boolean') throw Error('设置无效');

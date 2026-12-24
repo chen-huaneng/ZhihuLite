@@ -24,6 +24,38 @@ for(const group of ['nav','side']){
 for(const input of list('[data-key]')){
   input.onchange=()=>save({op:'set',key:input.dataset.key,value:input.checked});
 }
+const widthSlider=$('#contentWidth');
+Object.assign(widthSlider,ZJ.widthRange);
+let widthTimer,pendingWidth;
+function showWidth(value){
+  const custom=ZJ.validWidth(value);
+  const text=custom?value+' px':'知乎默认';
+  widthSlider.value=custom?value:700;
+  widthSlider.setAttribute('aria-valuetext',text);
+  $('#widthValue').textContent=text;
+  $('#resetWidth').disabled=!custom;
+}
+async function saveWidth(){
+  clearTimeout(widthTimer);
+  widthTimer=null;
+  const value=pendingWidth;
+  if(value===undefined)return;
+  await save({op:'set',key:'contentWidth',value});
+  if(pendingWidth===value){
+    pendingWidth=undefined;
+    showWidth(prefs.contentWidth);
+  }
+}
+widthSlider.oninput=()=>{
+  pendingWidth=widthSlider.valueAsNumber;
+  showWidth(pendingWidth);
+  if(!widthTimer)widthTimer=setTimeout(saveWidth,80);
+};
+widthSlider.onchange=saveWidth;
+$('#resetWidth').onclick=()=>{
+  pendingWidth=0;
+  saveWidth();
+};
 for(const b of list('[data-view]')){
   b.onclick=()=>{
     for(const btn of list('[data-view]'))btn.setAttribute('aria-pressed',String(btn===b));
@@ -67,6 +99,7 @@ function renderRows(){
 }
 function render(){
   prefs={...defaults,...data.prefs};
+  if(pendingWidth===undefined)showWidth(prefs.contentWidth);
   for(const el of list('[data-key]'))el.checked=prefs[el.dataset.key];
   $('#status').textContent=prefs.enabled?'已启用':'已暂停';
   $('#status').classList.toggle('active',prefs.enabled);
