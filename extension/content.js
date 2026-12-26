@@ -312,6 +312,8 @@ function searchTabs(){
   }
 }
 const expandSelector='.ContentItem-expandButton,.ContentItem-more,.RichContent-expandButton';
+const commentPanels='.Comments-container,.CommentsV2,.CommentList,[class*="Comments-container"]';
+const answerPreviewHeight=400;
 function collapseControl(el){
   return all('button.ContentItem-rightButton,button[data-zop-retract-question],.ContentItem-actions button',el)
     .find(b=>!b.matches(expandSelector)&&!b.closest('.CommentItem,.Comments-container,.RichText')&&
@@ -360,7 +362,8 @@ function autoFold(el,st){
       return;
     }
     const button=collapseControl(el);
-    if(!button||button.disabled)return;
+    const body=current.querySelector('.RichContent-inner');
+    if(!button||button.disabled||!body||body.scrollHeight<=answerPreviewHeight)return;
     rememberAnswer(el,st.row);
     const y=window.scrollY;
     button.click();
@@ -515,6 +518,14 @@ function mutations(records){
   }
   if(needLayout||dirty.size||routeChanged||route!==location.pathname+(searchPage()?location.search:''))schedule(false);
 }
+function commentCloseControl(el){
+  const buttons=all('button,[role=button]',el).filter(b=>b.getClientRects().length&&
+    !b.closest('.zj-tools,.zj-fold,.RichText,.CommentItem'));
+  const name=b=>clean(b.getAttribute('aria-label')||b.textContent).replace(/\s/g,'');
+  return buttons.find(b=>/^收起(全部)?评论/.test(name(b)))||
+    buttons.find(b=>b.getAttribute('aria-expanded')==='true'&&/评论/.test(name(b)))||
+    (all(commentPanels,el).some(n=>n.getClientRects().length)&&buttons.find(b=>/^(?:\d+条?)?评论$/.test(name(b))));
+}
 function marginClick(e){
   if(!prefs.enabled||!prefs.margins||!e.isTrusted||e.button!==0||e.detail===0||!getSelection()?.isCollapsed)return;
   const target=e.target;
@@ -531,17 +542,14 @@ function marginClick(e){
   if(modal){modal.querySelector('button[aria-label="关闭"],.Modal-closeButton')?.click();return}
   const groups=all(cards).filter(n=>state.has(n)&&visible(n));
   const distance=n=>{const r=n.getBoundingClientRect();return Math.max(0,r.top-e.clientY,e.clientY-r.bottom)};
-  const candidates=groups.filter(n=>state.get(n).open||collapseControl(n)||n.querySelector('.Comments-container,.CommentsV2,.CommentList')||
-    all('button',n).some(b=>clean(b.textContent).includes('收起评论')));
+  groups.sort((a,b)=>distance(a)-distance(b));
+  for(const group of groups.length?groups:[main]){
+    const comments=commentCloseControl(group);
+    if(comments){comments.click();return}
+  }
+  const candidates=groups.filter(n=>state.get(n).open||collapseControl(n));
   const sticky=candidates.find(n=>n.querySelector('.ContentItem-actions.is-fixed.is-bottom')&&collapseControl(n));
-  const el=sticky||(candidates.length?candidates:groups).sort((a,b)=>distance(a)-distance(b))[0];
-  const scope=el||main;
-  const buttons=all('button,[role=button]',scope).filter(b=>!b.closest('.zj-tools,.zj-fold,.RichText,.CommentItem'));
-  const name=b=>clean(b.getAttribute('aria-label')||b.textContent).replace(/\s/g,'');
-  const comments=buttons.find(b=>/^收起(全部)?评论/.test(name(b)))||
-    buttons.find(b=>b.getAttribute('aria-expanded')==='true'&&/评论/.test(name(b)))||
-    (scope.querySelector('.Comments-container,.CommentsV2,.CommentList,[class*="Comments-container"]')&&buttons.find(b=>/^\d*条?评论$/.test(name(b))));
-  comments?.click();
+  const el=sticky||candidates[0];
   if(!el)return;
   const st=state.get(el);
   if(st.row.type!=='answer'&&!el.querySelector('.AnswerItem')&&!el.matches('.AnswerItem'))return;

@@ -9,7 +9,7 @@ const nativeAnswer=answer.replace('</div></div></div><button id="collapse"','</d
 const page=handlers+layout+'<main class="Topstory"><div class="Topstory-mainColumn">'+nativeAnswer+
 card('/question/2','问题标题')+card('https://zhuanlan.zhihu.com/p/3','文章标题')+card('/zvideo/4','视频标题')+card('/pin/5','想法标题')+
 '<div class="Card TopstoryItem" id="ad"><span>广告</span></div></div><aside class="GlobalSideBar"><div class="Card" id="creator">创作中心</div><div class="Card" id="related">相关推荐</div></aside></main>';
-const question=handlers+layout+'<h1>问题标题</h1><main><div class="Question-mainColumn"><div class="QuestionAnswers-answers List">'+nativeAnswer.replace('Card TopstoryItem','List-item').replace('ContentItem-more" onclick="openItem(this)">阅读全文','ContentItem-rightButton" onclick="closeItem(this)">收起')+'</div></div></main>';
+const question=handlers+layout+'<style>.RichContent:has(.ContentItem-rightButton) .RichContent-inner{min-height:420px}</style><h1>问题标题</h1><main><div class="Question-mainColumn"><div class="QuestionAnswers-answers List">'+nativeAnswer.replace('Card TopstoryItem','List-item').replace('ContentItem-more" onclick="openItem(this)">阅读全文','ContentItem-rightButton" onclick="closeItem(this)">收起')+'</div></div></main>';
 async function run(name){
 const {ctx,id}=await start(name);
 const checks=[];
@@ -52,7 +52,8 @@ await show('.ContentItem-more');
 await p.click('#ans .ContentItem-more');await wait();
 assert.equal((await data()).history[0].url,base+'/question/1/answer/12');
 await show('.ContentItem-rightButton');
-await p.mouse.click(22,178);await wait();await show('.ContentItem-more');await show('.Comments-container',false);
+await p.mouse.click(22,178);await wait();await show('.Comments-container',false);await show('.ContentItem-rightButton');
+await p.mouse.click(22,178);await wait();await show('.ContentItem-more');
 await p.click('#ans .zj-tools button');await p.click('#zj-choice button:first-child');await wait();await show('#ans',false);
 assert.equal((await data()).blocked.length,1);
 await p.click('#zj-notice button');await wait();await show('#ans');
@@ -116,6 +117,7 @@ await wait();await show('.zj-fold',false);
 await p.click('.ContentItem-more');await wait();
 await show('.ContentItem-rightButton');await show('[data-zj-clamp]',false);
 assert.equal((await data()).history[0].url,base+'/question/1/answer/55555');
+await p.mouse.click(20,206);await wait();await show('#collapse',false);
 await p.mouse.click(20,206);await wait();await show('.ContentItem-more');
 await p.goto(base+'/');await wait();
 await p.click('#ans .zj-tools button');await p.click('#zj-choice button:first-child');await wait();await show('#ans',false);
@@ -183,7 +185,9 @@ assert.equal(await p.locator('.TopstoryItem a.zj-direct').evaluateAll(nodes=>nod
 await p.evaluate(()=>{document.querySelector('#collapse').textContent='\u200b收起评论';document.querySelector('.Comments-container').className='css-opaque'});
 await p.click('#ans .ContentItem-more');await wait();
 await p.mouse.click(1265,202);await wait();
-await show('.ContentItem-more');await show('#collapse',false);
+await show('#collapse',false);await show('#ans .ContentItem-rightButton');
+await p.mouse.click(1265,202);await wait();
+await show('#ans .ContentItem-more');
 const opened=ctx.waitForEvent('page',{timeout:8000});
 await p.click('#zj-library button:first-child');
 const library=await opened;

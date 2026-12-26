@@ -43,7 +43,9 @@ html #zj-choice button:is(:hover,:focus-visible):enabled {color:#185ee2;backgrou
 html .Topstory-container:has(> .Topstory-mainColumn + [data-zj-hide]){justify-content:center!important}
 html .Topstory-container:has(> .Topstory-mainColumn + [data-zj-hide]) > .Topstory-mainColumn{margin-inline:auto!important}
 html[data-zj-side] .Search-container > .SearchMain,
-html[data-zj-side] .Question-mainColumn:has(~ .Question-sideColumn){margin-inline:auto!important}
+html[data-zj-side] .Question-mainColumn:has(~ .Question-sideColumn),
+html[data-zj-side] .QuestionPage .Question-mainColumn,
+html[data-zj-side] .QuestionPage > div > div:has(> .Question-mainColumn){margin-inline:auto!important}
 /* Resize the answer row only. The question header and its actions have
    separate native layouts and must not inherit the reading column width. */
 html[data-zj-width] :is(.Topstory-container,.Question-main,.Search-container,main:has(> :is(.Topstory-mainColumn,.Question-mainColumn,.SearchMain)):not(:has(.QuestionHeader))) {

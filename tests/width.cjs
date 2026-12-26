@@ -118,13 +118,19 @@ module.exports=async function run(name){
       await page.goto(home+path);
       await check(1110);
       await ui.click('#resetWidth');
-      // Without a custom width, the nested layout keeps its native left alignment.
-      await check(694,!path.includes('?nested'));
-      if(path.includes('?nested'))assert.equal((await page.locator('#text').boundingBox()).x,780);
+      await check(694);
       const headerLayout=()=>page.locator('.QuestionHeader-title,.QuestionHeader-detail,.QuestionHeader-side,.QuestionHeader-footer-inner button')
         .evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().toJSON()));
       const original=await headerLayout();
       assert.equal(original.length,4);
+      await ui.click('[data-key=hideSide]');
+      await page.waitForSelector('#side');
+      await check(694,false);
+      assert.equal((await page.locator('#text').boundingBox()).x,780);
+      await ui.click('[data-key=hideSide]');
+      await page.waitForSelector('#side',{state:'hidden'});
+      await check(694);
+      assert.deepEqual(await headerLayout(),original);
       for(const width of [1000,1010,1200,1400,1600,600,1110]){
         await slider.fill(String(width));
         await check(width);
