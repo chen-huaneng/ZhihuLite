@@ -31,7 +31,7 @@
   <section class="hero">
     <div class="wrap hero-grid">
       <div>
-        <div class="kicker">Microsoft Edge · Google Chrome · v1.4.2</div>
+        <div class="kicker">Microsoft Edge · Google Chrome · v1.5.0</div>
         <h1>把知乎调成你<br><em>顺手</em>的阅读器。</h1>
         <p class="lead">知简帮你一眼分清问题、回答和文章，收起长回答，把正文调到舒服的宽度。想再看刚刷过的推荐，可以去本地缓存里找。</p>
         <div class="chips">
@@ -141,7 +141,7 @@
             <div class="card-meta"><span class="badge live">实测截图</span><span class="badge cat">浏览列表</span></div>
             <h3>内容类型标注</h3>
             <p>点击问题或回答卡片上的「直达问题」，就能回到原问题。文章、视频和想法也可以直接打开原文。</p>
-            <ul class="points"><li>颜色和文字标签区分五类内容</li><li>在问题页和单条回答页自动隐藏标签和快捷按钮</li></ul>
+            <ul class="points"><li>问题标签与标题从同一行开始，长标题自动换行</li><li>问题详情页不显示列表标签和列表快捷按钮</li></ul>
           </div>
         </article>
 
@@ -192,21 +192,21 @@
           <div class="card-body">
             <div class="card-meta"><span class="badge live">实测截图</span><span class="badge cat">阅读</span></div>
             <h3>阅读全文与快捷收起</h3>
-            <p>点击知乎的「阅读全文」展开回答。读完后，点击正文两侧的空白，可以一起收起当前回答和可识别的评论。</p>
-            <ul class="points"><li>沿用知乎的展开与收起操作</li><li>选中文字时不会触发收起</li></ul>
+            <p>点击知乎的「阅读全文」展开回答。文末评论展开时，先点两侧空白收起评论，再点一次收起回答。</p>
+            <ul class="points"><li>独立评论弹窗交给知乎关闭，知简不会同时折叠回答</li><li>选中文字时不会触发收起</li></ul>
           </div>
         </article>
 
         <article class="card" data-cat="read">
-          <button class="shot contain" type="button" data-caption="「阅读」面板集中管理列表标注、广告隐藏、长回答折叠、空白收起与搜索过滤。">
-            <img src="images/read.png" alt="知简阅读设置面板" loading="lazy">
+          <button class="shot fit" type="button" data-caption="在回答操作栏点「导出」选择文件格式。图中为本地模拟页面，使用示例回答。">
+            <img src="images/export.png" alt="问题标签与标题同行，回答导出菜单提供 Markdown、PDF 和长图片" loading="lazy">
             <span class="zoom">点击放大</span>
           </button>
           <div class="card-body">
-            <div class="card-meta"><span class="badge docs">面板示意</span><span class="badge cat">阅读</span></div>
-            <h3>隐藏广告与阅读设置</h3>
-            <p>知简默认隐藏能识别的广告卡片。打开「阅读」面板，可以单独调整列表标注、回答折叠和搜索过滤等功能。</p>
-            <ul class="points"><li>修改后自动保存</li><li>右上角总开关可暂停页面处理和新增记录</li></ul>
+            <div class="card-meta"><span class="badge docs">操作示例</span><span class="badge cat">阅读</span></div>
+            <h3>导出单条回答</h3>
+            <p>在回答操作栏点击「导出」，选择 Markdown、PDF 或 PNG 长图。文件包含问题标题、可识别的作者、原文链接和该条回答的正文。</p>
+            <ul class="points"><li>导出折叠的回答时会先尝试展开全文</li><li>在<a href="images/read.png">「阅读」面板</a>可以开关导出按钮、广告隐藏和搜索过滤</li></ul>
           </div>
         </article>
 

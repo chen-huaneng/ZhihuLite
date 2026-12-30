@@ -10,7 +10,7 @@ globalThis.ZJ = (() => {
     stories:'盐言作者平台', consultation:'付费咨询', related:'相关问题', topics:'热门话题',
     author:'关于作者', shortcuts:'快捷入口', mine:'我的收藏等', footer:'页脚信息'};
   const defaults = {enabled:true, tags:true, actions:true, ads:true, quiet:true,
-    margins:true, fold:true, cache:true, limit:100, history:true,
+    margins:true, fold:true, exportAnswer:true, cache:true, limit:100, history:true,
     noPaid:true, noBook:true, noRing:true,
     hiddenNav:[], hiddenSide:['creator','footer'], hideSide:false, contentWidth:0};
   const widthRange={min:600,max:1600,step:10};

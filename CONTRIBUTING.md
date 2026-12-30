@@ -7,6 +7,7 @@
 | `extension/manifest.json` | 版本、站点范围与扩展入口 |
 | `extension/common.js` | 设置默认值、链接解析和消息封装 |
 | `extension/content.js`、`content.css` | 页面识别、列表操作、折叠、搜索和布局 |
+| `extension/export.js`、`render.js`、`pdf.js` | 导出菜单、正文提取、Markdown、长图排版与 PDF 生成 |
 | `extension/worker.js` | 串行处理本地记录及设置更新 |
 | `extension/panel.*` | 工具栏弹窗与完整设置页 |
 | `docs/index.html`、`docs/showcase.*`、`docs/images/` | 离线功能演示，直接用浏览器打开 HTML 即可预览 |
@@ -27,6 +28,8 @@ npm test
 测试通过浏览器调试接口在临时配置中加载扩展并提供模拟知乎页面，无需登录。若浏览器版本不支持加载解压扩展的调试接口，需更新浏览器。测试不会改动日常配置。
 
 - `question.cjs` 检查节点替换、手动展开、快捷收起、键盘和路由切换。
+- `feed.cjs` 检查评论弹窗、文末评论、原生事件顺序、嵌套标题和窄屏换行。
+- `export.cjs` 使用模拟回答验证导出菜单、下载内容、PDF 跨页、PNG 长图、缺图与开关。
 - `audit.cjs` 在测试副本中统计卡片解析次数，并核对首屏、搜索和布局。
 - `width.cjs` 检查拖动与键盘调宽、侧栏开关、窗口缩放、设置保存及重置。
 - `regression.cjs` 验证列表、导航、广告、反馈菜单、缓存、历史和设置。

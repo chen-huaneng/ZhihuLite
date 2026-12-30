@@ -24,14 +24,19 @@ html .zj-tools {
 }
 html .zj-tools[data-inset] {padding:12px 20px 0}
 html .zj-tools[data-inline] {display:inline-flex;vertical-align:middle;width:auto;margin:0 0 2px 9px;gap:5px;font-weight:400}
-html :is(h2,.ContentItem-title) > .zj-tag {margin:0 8px 2px 0;vertical-align:middle;white-space:nowrap}
-/* The logged-in feed wraps the original title link in a full-width block. */
-html .SearchResult-Card .ContentItem-title:has(> .zj-tag,> .zj-tools[data-inline]) > span:not(.zj-tools) div:has(a),
-html .ContentItem-title:has(> .zj-tag,> .zj-tools[data-inline]) > div:has(a),
-html .ContentItem-title:has(> .zj-tag,> .zj-tools[data-inline]) > div a:not(.zj-direct) {
-  display:inline!important;width:auto!important;
+html :is(h2,h3,.ContentItem-title,.QuestionItem-title,.SearchItem-title,.HotItem-title) > .zj-tag {
+  margin:0 8px 2px 0;vertical-align:middle;white-space:nowrap
 }
-html .zj-tools[data-inline] :is(a,button){font-size:12px!important;font-weight:400!important;line-height:19px!important;white-space:nowrap}
+/* Full-width wrappers can occur above or below the title link. Only change
+   the flow inside headings that actually contain our list controls. */
+html :is(h2,h3,.ContentItem-title,.QuestionItem-title,.SearchItem-title,.HotItem-title):has(> .zj-tag,> .zj-tools[data-inline]) {
+  display:block!important;white-space:normal!important;overflow-wrap:anywhere;
+}
+html :is(h2,h3,.ContentItem-title,.QuestionItem-title,.SearchItem-title,.HotItem-title):has(> .zj-tag,> .zj-tools[data-inline])
+  :is(span,div,a):not(.zj-tag,.zj-tools,.zj-tools *) {
+  display:inline!important;width:auto!important;white-space:normal!important;
+}
+html .zj-tools[data-inline] :is(a,button){width:auto!important;font-size:12px!important;font-weight:400!important;line-height:19px!important;white-space:nowrap}
 html .zj-tools[data-inline] .zj-direct {color:#2169dd!important}
 html #zj-library {display:flex;justify-content:flex-end;gap:14px;margin:0 0 8px;padding:0 5px}
 html #zj-library button {font:13px/22px "Microsoft YaHei",sans-serif;color:#73849e;background:transparent;border:none;cursor:pointer}
@@ -104,6 +109,41 @@ html .zj-tools :is(button,a):focus-visible {outline:2px solid #438aff;outline-of
 html[data-theme=dark] .zj-tools :is(a,button){background:#202936;color:#c3d1e4!important;border-color:#536477!important}
 html[data-theme=dark] .zj-tools a.zj-direct{color:#9abfff!important;border-color:#446795!important}
 html .zj-tools button:last-child {margin-left:auto}
+html button.zj-export {
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  background:transparent;border:0;padding:2px 0;margin:0 0 0 16px;
+  font:14px/22px -apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif;
+  color:#73849b;white-space:nowrap;cursor:pointer;vertical-align:middle
+}
+html button.zj-export svg {width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+html .ContentItem-actions button.zj-export {
+  container:zj-export / inline-size;flex:0 1 50px;box-sizing:border-box;width:50px;min-width:22px;margin-left:10px;
+}
+@container zj-export (width < 50px){
+  html button.zj-export span {display:none}
+}
+html button.zj-export[data-standalone] {margin:6px 0}
+html button.zj-export:is(:hover,:focus-visible,[aria-expanded=true]) {color:#1769e0}
+html button.zj-export:focus-visible {outline:2px solid #438aff;outline-offset:3px;border-radius:3px}
+html #zj-export-menu {
+  position:fixed;inset:auto;margin:0;padding:5px;width:172px;box-sizing:border-box;
+  background:#fff;color:#213653;border-radius:11px;border:1px solid #dfe6ed;box-shadow:0 7px 28px #182a4b24
+}
+html #zj-export-menu button {
+  display:flex;align-items:center;justify-content:space-between;width:100%;padding:9px 11px;
+  color:inherit;background:transparent;border:0;border-radius:7px;cursor:pointer;
+  font:14px/20px -apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif
+}
+html #zj-export-menu button span {font:12px/18px Consolas,monospace;color:#657893}
+html #zj-export-menu button:is(:hover,:focus-visible) {outline:none;color:#175ed1;background:#eaf3ff}
+html[data-theme=dark] button.zj-export {color:#a4b4c8}
+html[data-theme=dark] #zj-export-menu {background:#202936;color:#dae4f2;border-color:#45536a}
+html[data-theme=dark] #zj-export-menu button span {color:#adbed6}
+html[data-theme=dark] #zj-export-menu button:is(:hover,:focus-visible) {color:#cce1ff;background:#304768}
+@media(max-width:740px){
+  html .ContentItem-actions button.zj-export {margin-left:6px;padding:3px;width:24px;flex-basis:24px}
+  html .ContentItem-actions button.zj-export span {display:none}
+}
 html[data-zj-question] .AnswerItem .RichContent[data-zj-waiting] .RichContent-inner{max-height:400px;overflow:hidden}
 html #zj-notice {position:fixed;bottom:35px;left:50%;transform:translateX(-50%);z-index:2147483647;
   border-radius:12px;padding:12px 18px;background:#162744;color:white;font:14px/22px "Microsoft YaHei",sans-serif;box-shadow:0 6px 26px #10204536}

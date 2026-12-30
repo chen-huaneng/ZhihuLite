@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "知简 · 知乎精简助手",
-  "version": "1.4.2",
-  "description": "为知乎标注内容类型、精简导航和侧栏，支持折叠回答、查找最近推荐和本地浏览记录。",
+  "version": "1.5.0",
+  "description": "为知乎标注内容类型、精简导航和侧栏，支持折叠回答、导出 Markdown、PDF 或图片，查找最近推荐和本地浏览记录。",
   "permissions": ["storage"],
   "icons": {"16":"icons/16.png","32":"icons/32.png","48":"icons/48.png","128":"icons/128.png"},
   "action": {
@@ -14,7 +14,7 @@
   "background": {"service_worker": "worker.js"},
   "content_scripts": [{
     "matches": ["https://www.zhihu.com/*","https://zhuanlan.zhihu.com/*","https://zhihu.com/*"],
-    "js": ["common.js","content.js"],
+    "js": ["common.js","export.js","pdf.js","render.js","content.js"],
     "css": ["content.css"],
     "run_at": "document_start"
   }]

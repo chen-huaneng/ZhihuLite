@@ -10,6 +10,7 @@ const privateMode=chrome.extension.inIncognitoContext;
 const outer='.TopstoryItem,.Topstory-feedItem,.List-item,.SearchResult-Card,.SearchItem,.HotItem,.Feed-item,.QuestionAnswer-content,.AnswerCard';
 const inner='.AnswerItem,.ArticleItem,.PinItem,.ZVideoItem,.QuestionItem,.ContentItem,.ZVideoItemVideo,.PinCard,.SearchResult-CardContent';
 const cards=outer+','+inner;
+const answerSelector='.AnswerItem,[itemtype$="/Answer"]';
 const headers='.AppHeader,.AppHeader-inner,.Topstory-tabs,.TopstoryTabs,.TopstoryHeader,.ColumnPageHeader,.SearchHeader,header[role=banner],#root > header,.Topstory-tabsLinkContainer';
 const sides='.GlobalSideBar,.Question-sideColumn,.Topstory-sideBar,.Search-sideColumn,.Post-SideActions + aside,.Post-Sidebar,.Question-sideColumnAdContainer,.ZVideo-sideColumn,aside';
 const ads='.Pc-feedAd,.Pc-card,.AdvertCard,.AdCard,.Topstory-ad,.Search-ad,.Banner-ad,.Advert,[data-za-detail-view-path-module*="AdCard"],[data-ad-id],a[href*="ad.zhihu.com/"],iframe[src*="ad.zhihu.com/"]';
@@ -22,7 +23,7 @@ Object.assign(sideMap,{hotSearch:/^大家都在搜|^热搜榜/,followCard:/^推�
 const homeSide='.Topstory-container > .Topstory-mainColumn + div,.Search-container > .SearchMain + div';
 const seen=new Set();
 let prefs={...defaults},blocked=new Set(),route='',lastVisit='',pageVisit='',timer,toastTimer,ready=false;
-function report(text,row) {
+function report(text,row,timeout=4800) {
   document.getElementById('zj-notice')?.remove();
   const bar=document.createElement('div');
   bar.id='zj-notice'; bar.role='status';bar.textContent=text;
@@ -33,7 +34,9 @@ function report(text,row) {
     bar.append(btn);
   }
   document.body.append(bar);
-  clearTimeout(toastTimer);toastTimer=setTimeout(()=>bar.remove(),4800);
+  clearTimeout(toastTimer);
+  if(timeout)toastTimer=setTimeout(()=>bar.remove(),timeout);
+  return bar;
 }
 function request(msg){
   if(privateMode) return;
@@ -49,12 +52,21 @@ function record(row){
   lastVisit=key;
   request({op:'add',bin:'history',rows:[row]});
 }
+function cardHeading(el){
+  const h=el.querySelector('.ContentItem-title,.QuestionItem-title,.HotItem-title,.SearchItem-title')||el.querySelector('h2,h3');
+  return h&&!h.closest('.RichText,.RichContent-inner,.CommentItem,.CommentList,.Comments-container')?h:null;
+}
+function headingText(h){
+  if(!h)return '';
+  const source=h.querySelector('a[href]:not(.zj-direct)')||h;
+  return Array.from(source.childNodes,n=>n.nodeType===1&&n.matches('.zj-tag,.zj-tools')?'':n.textContent).join('');
+}
 function readCard(el) {
   const item=el.matches(inner)?el:el.querySelector(inner)||el;
   // In a question, the first meta URL often belongs to an author. Other
   // links (e.g. related posts) can appear and disappear on expansion.
   if(questionDetail()){
-    const answer=el.matches('.AnswerItem')?el:el.querySelector('.AnswerItem');
+    const answer=el.matches(answerSelector)?el:el.querySelector(answerSelector);
     if(!answer)return null;
     const current=parse(location.href);
     const id=answer.getAttribute('data-zop')?.match(/"itemId"\s*:\s*"?(\d+)/)?.[1]||answer.getAttribute('data-id');
@@ -64,9 +76,9 @@ function readCard(el) {
         .map(n=>parse(n.content||n.href)).find(r=>r?.type==='answer'&&r.question===current.question);
     return {...(ref||current),title:pageTitle()};
   }
-  const heading=el.querySelector('.ContentItem-title,.HotItem-title,.SearchItem-title,h2,h3');
+  const heading=cardHeading(el);
   const nodes=[item.querySelector('meta[itemprop="url"],link[itemprop="url"]'),
-    heading?.closest('a[href]'),heading?.querySelector('a[href]'),el.querySelector('.ContentItem-time a[href],a.QuestionItem-title'),
+    heading?.closest('a[href]'),heading?.querySelector('a[href]:not(.zj-direct)'),el.querySelector('.ContentItem-time a[href],a.QuestionItem-title'),
     ...all('a[href]',el).filter(a=>!a.closest('.zj-tools,.RichText,.CommentList,.Comments-container,.AuthorInfo'))];
   const links=nodes.filter(Boolean).map(a=>parse(a.content||a.href)).filter(Boolean);
   let ref=links[0];
@@ -74,7 +86,7 @@ function readCard(el) {
     const question=ref?.question||parse(location.href)?.question;
     const answer=links.find(l=>l.type==='answer'&&(!question||l.question===question));
     if(answer)ref=answer;
-    else if(question&&item.matches('.AnswerItem,[itemtype$="/Answer"]')){
+    else if(question&&item.matches(answerSelector)){
       const id=item.getAttribute('data-id')||item.getAttribute('data-zop')?.match(/"itemId"\s*:\s*"?(\d+)/)?.[1];
       if(id&&/^\d+$/.test(id))ref=parse(question+'/answer/'+id);
       else if(!ref&&parse(location.href)?.type==='answer'&&item.closest('.QuestionAnswer-content'))ref=parse(location.href);
@@ -98,7 +110,7 @@ function readCard(el) {
     if(pin)ref=parse(pin.href);
   }
   if(!ref) return null;
-  const title=clean(heading?.querySelector('a:not(.zj-direct)')?.textContent || heading?.textContent || item.querySelector('meta[itemprop="name"],meta[itemprop="headline"]')?.content ||
+  const title=clean(headingText(heading) || item.querySelector('meta[itemprop="name"],meta[itemprop="headline"]')?.content ||
     (ref.question && parse(location.href)?.question===ref.question?pageTitle():'') ||
     item.querySelector('.RichText,.RichContent-inner,.PinItem-content,.ZVideoItem-title')?.textContent || kinds[ref.type]);
   const excerpt=clean(item.querySelector('.RichContent-inner,.RichText,.PinItem-content')?.textContent);
@@ -209,10 +221,12 @@ function chooseAction(anchor,el,row,st){
 }
 function toolbar(el,row,st){
   const id=JSON.stringify([row.url,row.title,prefs.tags,prefs.actions]);
-  const heading=el.querySelector('.ContentItem-title,h2');
-  const inline=heading?.querySelector('a:not(.zj-direct)')&&!heading.closest('a');
-  const host=inline?heading:el;
-  if(st.bar?.parentNode===host && st.id===id&&(!prefs.tags||st.tag?.isConnected)) return;
+  const heading=cardHeading(el);
+  const inline=heading&&(row.type==='question'||heading.querySelector('a:not(.zj-direct)'));
+  // When the heading itself is linked, keep action buttons outside the link.
+  const titleLink=inline&&heading.closest('a');
+  const host=inline?(titleLink?.parentElement||heading):el;
+  if(st.bar?.parentNode===host&&st.id===id&&(!prefs.tags||st.tag?.parentNode===(inline?heading:st.bar)))return;
   st.bar?.remove();st.tag?.remove();st.id=id;
   if(!prefs.tags&&!prefs.actions)return;
   const bar=document.createElement('span');bar.className='zj-tools';st.bar=bar;
@@ -236,7 +250,9 @@ function toolbar(el,row,st){
     bar.append(b);
   }
   bar.addEventListener('click',e=>e.stopPropagation());
-  if(inline)heading.append(bar);else el.prepend(bar);
+  if(titleLink)titleLink.after(bar);
+  else if(inline)heading.append(bar);
+  else el.prepend(bar);
 }
 const questionList=()=>/^\/question\/\d+\/?$/.test(location.pathname);
 const questionDetail=()=>/^\/question\/\d+(?:\/answer\/\d+)?\/?$/.test(location.pathname);
@@ -313,10 +329,11 @@ function searchTabs(){
 }
 const expandSelector='.ContentItem-expandButton,.ContentItem-more,.RichContent-expandButton';
 const commentPanels='.Comments-container,.CommentsV2,.CommentList,[class*="Comments-container"]';
+const overlays='.Modal,.Modal-wrapper,.Modal-backdrop,.Drawer,[role=dialog],[role=alertdialog],[aria-modal=true],[aria-haspopup=dialog][aria-expanded=true],dialog[open],.Popover-content,[role=menu],:is(:popover-open)';
 const answerPreviewHeight=400;
 function collapseControl(el){
   return all('button.ContentItem-rightButton,button[data-zop-retract-question],.ContentItem-actions button',el)
-    .find(b=>!b.matches(expandSelector)&&!b.closest('.CommentItem,.Comments-container,.RichText')&&
+    .find(b=>!b.matches(expandSelector)&&!b.closest(commentPanels+',.CommentItem,.RichText')&&
       (b.hasAttribute('data-zop-retract-question')||/^(收起|收起回答|收起全文)$/.test(clean(b.getAttribute('aria-label')||b.textContent))));
 }
 // The initial preference applies once, never as a constraint on subsequent renders.
@@ -373,6 +390,104 @@ function autoFold(el,st){
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(run),{once:true});
   else requestAnimationFrame(run);
 }
+const notInAnswer=commentPanels+',.CommentItem';
+function answerParts(el,row){
+  const answer=el.matches(answerSelector)?el:el.querySelector(answerSelector)||
+    (row.type==='answer'?(el.querySelector('.ContentItem')||el):null);
+  if(!answer||answer.closest(notInAnswer+',.RichText,.ArticleItem,.QuestionItem,.PinItem,.ZVideoItem'))return;
+  const rich=answer.querySelector('.RichContent');
+  const scope=rich||answer;
+  const body=scope.querySelector('.RichContent-inner')||scope.querySelector('.RichText')||rich;
+  if(!body||body.closest(notInAnswer))return;
+  return {answer,body,rich};
+}
+function expandButton(parts){
+  return all(expandSelector,parts.answer).find(b=>!b.closest(notInAnswer)&&displayed(b));
+}
+function incomplete(parts){
+  return parts.rich?.matches('.is-collapsed,[aria-busy=true]')||
+    parts.body.matches('[aria-busy=true]')||all('.RichText-more,.RichText-truncate',parts.body).some(displayed);
+}
+function canRetract(answer){
+  const button=collapseControl(answer);
+  return button&&displayed(button)&&!button.disabled;
+}
+// Some feeds replace the entire card on expansion. Only resume on the
+// original answer id, never on another card that reused its list position.
+async function expandedAnswer(el,row,path){
+  let parts=answerParts(el,row);
+  if(!parts)return;
+  const button=expandButton(parts);
+  if(!button)return incomplete(parts)?null:{...parts,row};
+  if(!button.matches('button,[role=button]')||button.matches(':disabled,[aria-disabled=true]')||button.closest('a[href]')||
+     ![button.textContent,button.getAttribute('aria-label')].some(s=>/^(?:阅读全文|展开全文|展开回答)$/.test(clean(s).replace(/\s/g,''))))return;
+  const excerpt=ZJ.answerExport.textOnly(parts.body).trim();
+  const images=parts.body.querySelectorAll('img').length;
+  const retractable=canRetract(parts.answer);
+  button.click();
+  for(let i=0;i<80;i++){
+    await new Promise(resolve=>setTimeout(resolve,60));
+    if(!chrome.runtime.id||!prefs.enabled||!prefs.exportAnswer||path!==location.href)return;
+    if(!el?.isConnected||state.get(el)?.row.url!==row.url){
+      if(row.type!=='answer')return;
+      el=all(cards).find(n=>state.get(n)?.row.url===row.url);
+    }
+    if(!el)continue;
+    const current=state.get(el).row;
+    parts=answerParts(el,current);
+    if(!parts||incomplete(parts)||expandButton(parts))continue;
+    // The expand button sometimes disappears before the full answer arrives.
+    // CSS-only expansion keeps the same text but exposes a retract control.
+    const text=ZJ.answerExport.textOnly(parts.body).trim();
+    const count=parts.body.querySelectorAll('img').length;
+    if((text||count)&&(text!==excerpt||count!==images||(!retractable&&canRetract(parts.answer)))){
+      return {...parts,row:current};
+    }
+  }
+}
+let exporting=false;
+async function exportAnswer(el,st,format){
+  if(!chrome.runtime.id||!prefs.enabled||!prefs.exportAnswer||state.get(el)!==st||!el.isConnected)return;
+  if(exporting){report('正在导出上一条回答，请稍候');return}
+  exporting=true;
+  const path=location.href;
+  const progress=report('正在准备回答…',null,0);
+  try{
+    const parts=await expandedAnswer(el,st.row,path);
+    if(!prefs.enabled||!prefs.exportAnswer||path!==location.href)return;
+    if(!parts){report('未能展开完整回答，请点击「阅读全文」后重试');return}
+    const doc=ZJ.answerExport.snapshot(parts.answer,parts.body,parts.row);
+    if(!doc){report('未找到回答正文，请在内容加载后重试');return}
+    progress.textContent='正在生成 '+format.toUpperCase()+' 文件…';
+    const {blob,missing}=format==='md'?{blob:ZJ.answerExport.markdown(doc)}:await ZJ.renderAnswer(doc,format);
+    if(!chrome.runtime.id||!prefs.enabled||!prefs.exportAnswer||path!==location.href)return;
+    ZJ.answerExport.download(doc,blob,format);
+    report(missing?'已导出，'+missing+' 张配图未能读取，已在文中标记':'已生成 '+format.toUpperCase()+' 文件');
+  }catch(err){
+    console.warn('知简导出失败',err);
+    report('导出失败，请重新加载回答后再试');
+  }finally{progress.remove();exporting=false}
+}
+function exportControl(el,st){
+  const parts=prefs.exportAnswer&&answerParts(el,st.row);
+  if(!parts){st.exportButton?.remove();return}
+  const {answer,body,rich}=parts;
+  const bars=all('.ContentItem-actions',answer).filter(n=>!n.closest(notInAnswer+',.RichContent-inner,.RichText,[hidden],[aria-hidden=true]'));
+  const actions=bars.length>1?bars.find(displayed):bars[0];
+  const host=actions||answer;
+  if(st.exportButton?.parentNode===host)return;
+  st.exportButton?.remove();
+  const b=ZJ.answerExport.button(format=>exportAnswer(el,st,format));
+  st.exportButton=b;
+  if(actions){
+    const retract=actions.querySelector(':scope > .ContentItem-rightButton,:scope > [data-zop-retract-question]');
+    actions.insertBefore(b,retract?.previousElementSibling?retract:null);
+  }else{
+    b.dataset.standalone='';
+    const end=rich||body;
+    if(end.parentElement===answer)end.after(b);else answer.append(b);
+  }
+}
 const sideRegions=sides+','+homeSide;
 const layoutParts=headers+','+sideRegions+',.Topstory-container,.Topstory-mainColumn,.WriteArea,.Topstory-mainColumnCard,.Search-container,.SearchMain,.SearchTabs,[role=tablist]';
 const adLabels='span,button,[class*="AdLabel"],[aria-label="广告"]';
@@ -409,6 +524,7 @@ function scan(full=false){
   const routeKey=path+(searchPage()?location.search:'');
   const current=parse(location.href);
   if(route!==routeKey){
+    ZJ.answerExport.closeMenu();
     route=routeKey;lastVisit='';pageVisit='';seen.clear();full=true;
     handledAnswers.clear();handledNodes=new WeakMap();
     if(questionDetail()){
@@ -418,7 +534,8 @@ function scan(full=false){
   }
   if(full)flagRegions();
   if(!prefs.enabled){
-    for(const n of all('.zj-tools,.zj-tag,#zj-notice,#zj-library,#zj-choice'))n.remove();
+    for(const n of all('.zj-tools,.zj-tag,.zj-export,#zj-notice,#zj-library,#zj-choice'))n.remove();
+    ZJ.answerExport.closeMenu();
     for(const k of ['hide','block','ad','excluded','waiting'])for(const n of all('[data-zj-'+k+']'))n.removeAttribute('data-zj-'+k);
     all(fieldSelector).forEach(hint);
     dirty.clear();needLayout=false;return;
@@ -451,7 +568,7 @@ function scan(full=false){
     if(!topCard||el.closest('aside,.GlobalSideBar,.Question-sideColumn,[data-zj-ad],[data-zj-excluded]'))continue;
     const row=readCard(el);
     let st=state.get(el);
-    if(st&&st.row.url!==row?.url){st.bar?.remove();st.tag?.remove();state.delete(el);st=null}
+    if(st&&st.row.url!==row?.url){st.bar?.remove();st.tag?.remove();st.exportButton?.remove();state.delete(el);st=null}
     const isList=!questionDetail()&&(!current||!!el.closest('.Topstory,.Search-container,.List,.Profile-main')||el.matches('.HotItem,.TopstoryItem'));
     el.toggleAttribute('data-zj-block',!!row&&isList&&blocked.has(row.url));
     if(!row||el.hasAttribute('data-zj-block'))continue;
@@ -459,6 +576,7 @@ function scan(full=false){
     st.row=row;
     if(isList)toolbar(el,row,st);
     else {st.bar?.remove();st.tag?.remove()}
+    exportControl(el,st);
     if(questionList())autoFold(el,st);
     if(prefs.cache&&path==='/'&&location.hostname!=='zhuanlan.zhihu.com'&&
        el.closest('.Topstory,.TopstoryItem,.Topstory-feedItem,.Topstory-recommend,.Topstory-mainColumn,.Topstory-container,[data-za-detail-view-path-module="Feed"]')&&!seen.has(row.url)){
@@ -477,7 +595,7 @@ function schedule(full=true){
     scan(refresh);
   });
 }
-const own='.zj-tools,.zj-tag,#zj-library,#zj-choice,#zj-notice';
+const own='.zj-tools,.zj-tag,.zj-export,#zj-export-menu,#zj-library,#zj-choice,#zj-notice';
 function collect(n){
   if(n.nodeType!==1||n.matches(own))return;
   if(n.matches(scanSelector))dirty.add(n);
@@ -491,6 +609,7 @@ function collect(n){
 function mutations(records){
   if(!chrome.runtime.id){observer.disconnect();return}
   if(!prefs.enabled||!ready)return;
+  ZJ.answerExport.closeIfDetached();
   let routeChanged=false;
   for(const m of records){
     const t=m.target;
@@ -518,50 +637,83 @@ function mutations(records){
   }
   if(needLayout||dirty.size||routeChanged||route!==location.pathname+(searchPage()?location.search:''))schedule(false);
 }
-function commentCloseControl(el){
-  const buttons=all('button,[role=button]',el).filter(b=>b.getClientRects().length&&
-    !b.closest('.zj-tools,.zj-fold,.RichText,.CommentItem'));
-  const name=b=>clean(b.getAttribute('aria-label')||b.textContent).replace(/\s/g,'');
-  return buttons.find(b=>/^收起(全部)?评论/.test(name(b)))||
-    buttons.find(b=>b.getAttribute('aria-expanded')==='true'&&/评论/.test(name(b)))||
-    (all(commentPanels,el).some(n=>n.getClientRects().length)&&buttons.find(b=>/^(?:\d+条?)?评论$/.test(name(b))));
+function displayed(n){
+  return n.getClientRects().length>0&&!n.closest('[hidden],[inert],[aria-hidden=true]')&&getComputedStyle(n).visibility==='visible';
 }
-function marginClick(e){
-  if(!prefs.enabled||!prefs.margins||!e.isTrusted||e.button!==0||e.detail===0||!getSelection()?.isCollapsed)return;
-  const target=e.target;
-  if(target.closest(cards+',a,button,input,label,textarea,select,video,img,svg,[role=button],[contenteditable],header,nav,footer,.Modal,.Popover-content,.zj-tools,.RichText,.Card,[role=dialog]'))return;
+function visible(n){
+  if(!displayed(n))return false;
+  const r=n.getBoundingClientRect();
+  return r.bottom>=0&&r.top<=innerHeight&&r.right>=0&&r.left<=innerWidth;
+}
+function commentCloseControl(el){
+  // A count by itself can open a separate dialog, even while an old panel
+  // is still mounted. Only toggle a control that says it is open.
+  return all('button,[role=button]',el).find(b=>{
+    if(b.disabled||b.matches('[aria-disabled=true],[aria-expanded=false],[aria-haspopup=dialog]')||
+       b.closest(own+',.RichText,.CommentItem,.CommentList,[contenteditable]'))return false;
+    const names=[b.textContent,b.getAttribute('aria-label')].map(s=>clean(s).replace(/\s/g,''));
+    return names.some(s=>/^收起(?:全部)?评论(?:[（(][\d,]+[）)])?$/.test(s)||
+      (b.getAttribute('aria-expanded')==='true'&&/^(?:[\d,.万+]+条?)?评论$/.test(s)&&
+       all(commentPanels,el).some(displayed)))&&displayed(b);
+  });
+}
+function blankMargin(e){
+  if(!chrome.runtime.id||!prefs.enabled||!prefs.margins||!e.isTrusted||e.button!==0||e.defaultPrevented||
+     !getSelection()?.isCollapsed||!(e.target instanceof Element))return;
+  if(e.target.closest(cards+',a,button,input,label,textarea,select,video,img,svg,[role=button],[contenteditable],header,nav,footer,aside,.zj-tools,.RichText,.Card,'+overlays))return;
   // querySelector returns document order, so a full-width main must be a fallback.
   const main=document.querySelector('.Topstory-mainColumn,.Question-mainColumn,.SearchMain,.Post-RichText,.Profile-main')||
     document.querySelector('.Post-Main,main .List')||document.querySelector('article,main');
-  if(!main)return;
+  // A portal or a generated backdrop can cover the same coordinates as the
+  // empty margin. A real margin belongs to an ancestor of the reading column.
+  if(!main||!e.target.contains(main))return;
   const box=main.getBoundingClientRect();
   if(box.width<=0)return;
   if(e.clientX>=box.left&&e.clientX<=box.right)return;
-  const visible=n=>n.getClientRects().length&&n.getBoundingClientRect().bottom>=0&&n.getBoundingClientRect().top<=innerHeight;
-  const modal=all('.Modal,[role=dialog]').find(n=>visible(n)&&n.querySelector('.CommentList,.Comments-container,.CommentItem,[class*="CommentEditor"]'));
-  if(modal){modal.querySelector('button[aria-label="关闭"],.Modal-closeButton')?.click();return}
-  const groups=all(cards).filter(n=>state.has(n)&&visible(n));
+  if(!all(overlays).some(visible))return main;
+}
+function marginAction(e){
+  const main=blankMargin(e);
+  if(!main)return;
+  const groups=all(cards,main).filter(n=>state.has(n)&&visible(n));
   const distance=n=>{const r=n.getBoundingClientRect();return Math.max(0,r.top-e.clientY,e.clientY-r.bottom)};
   groups.sort((a,b)=>distance(a)-distance(b));
   for(const group of groups.length?groups:[main]){
-    const comments=commentCloseControl(group);
-    if(comments){comments.click();return}
+    const button=commentCloseControl(group);
+    if(button)return {button,el:group,comments:true};
   }
-  const candidates=groups.filter(n=>state.get(n).open||collapseControl(n));
-  const sticky=candidates.find(n=>n.querySelector('.ContentItem-actions.is-fixed.is-bottom')&&collapseControl(n));
+  if(all(commentPanels,main).some(n=>visible(n)&&n.getBoundingClientRect().height>0))return;
+  const candidates=groups.filter(n=>(state.get(n).row.type==='answer'||n.matches('.AnswerItem')||n.querySelector('.AnswerItem'))&&collapseControl(n));
+  const sticky=candidates.find(n=>n.querySelector('.ContentItem-actions.is-fixed.is-bottom'));
   const el=sticky||candidates[0];
-  if(!el)return;
-  const st=state.get(el);
-  if(st.row.type!=='answer'&&!el.querySelector('.AnswerItem')&&!el.matches('.AnswerItem'))return;
-  const native=collapseControl(el);
-  const before=el.getBoundingClientRect().top;
-  if(native){st.open=false;native.click()}
-  if(before<0)requestAnimationFrame(()=>{if(el.getBoundingClientRect().bottom<85)window.scrollBy(0,el.getBoundingClientRect().top-85)});
+  if(el)return {button:collapseControl(el),el,comments:false};
+}
+// Zhihu may dismiss a modal on pointerdown, mousedown or click. Never act on
+// the content exposed by that gesture, even if the original target vanished.
+let pressed;
+window.addEventListener('pointerdown',e=>{pressed=marginAction(e)},true);
+window.addEventListener('pointercancel',()=>{pressed=null},true);
+function marginClick(e){
+  if(!e.isTrusted||!e.detail)return;
+  const action=pressed;
+  pressed=null;
+  if(!action)return;
+  requestAnimationFrame(()=>{
+    const {el,button,comments}=action;
+    if(!button.isConnected||button.disabled)return;
+    const current=marginAction(e);
+    if(current?.button!==button||current.el!==el||current.comments!==comments)return;
+    if(comments){button.click();return}
+    const before=el.getBoundingClientRect().top;
+    state.get(el).open=false;
+    button.click();
+    if(before<0)requestAnimationFrame(()=>{if(el.isConnected&&el.getBoundingClientRect().bottom<85)window.scrollBy(0,el.getBoundingClientRect().top-85)});
+  });
 }
 document.addEventListener('click',e=>{
   if(!chrome.runtime.id||!prefs.enabled)return;
   const trigger=e.target.closest('button,[role=button],'+expandSelector);
-  if(trigger&&!trigger.closest('.zj-tools,.zj-fold,.CommentItem')){
+  if(trigger&&!trigger.closest(own+',.zj-fold,.CommentItem')){
     let el=trigger.closest(cards);
     while(el&&!state.has(el))el=el.parentElement?.closest(cards);
     const st=state.get(el);
@@ -578,6 +730,7 @@ chrome.storage.onChanged.addListener((changes,area)=>{
   if(area!=='local')return;
   if(changes.prefs){
     const old=prefs;prefs={...defaults,...changes.prefs.newValue};
+    if(!prefs.exportAnswer)ZJ.answerExport.closeMenu();
     // Dragging the width slider must not rescan the entire feed.
     if(!changes.blocked&&JSON.stringify({...old,contentWidth:prefs.contentWidth})===JSON.stringify(prefs)){
       applyWidth();

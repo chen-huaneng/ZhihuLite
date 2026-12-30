@@ -1,5 +1,5 @@
 *{box-sizing:border-box}
-#read .line{min-height:39px}
+#read .line{min-height:36px}
 #read .card+h2{margin-top:11px;margin-bottom:6px}
 #read #samples{padding-bottom:8px}
 #exclude{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #eff2f7;font-size:13px;min-height:39px}
